@@ -12,3 +12,8 @@ A calm, electronic Lite-Brite-style peg board. Pick a picture to follow, or make
 
 ## Run it
 It's one self-contained file. Open `index.html` in any browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root) to get a link you can open on your phone.
+
+## Privacy
+Glow Pegs collects no data. There are no ads, analytics, accounts or outside requests — even the font is bundled. Your board is saved only on your own device.
+
+Fredoka font © The Fredoka Project Authors, licensed under the SIL Open Font License (see `fonts/OFL.txt`).
