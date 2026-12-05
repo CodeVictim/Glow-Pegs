@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Pegs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, nostalgic toy — no scores, no timers, nothing pulling you back
+   IDEA: the backlit peg board itself, in a chunky plastic housing
+   PICTURE: the board fills the screen; palette tray below like the peg bin
+   COLOUR and TYPE: black board, warm plastic housing, candy peg colours; Fredoka
+   LAYOUT: title row, board, tray, quiet actions */
+:root{color-scheme:light dark;--bg:light-dark(#f1e9dc,#14110f);--ink:light-dark(#2a2420,#efe7dc);--shell:light-dark(#e2553b,#b8402b);--shell2:light-dark(#c4432c,#8e2f20);--tray:light-dark(#fffaf2,#221d1a);--mute:light-dark(#6d625a,#a99d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:620px;margin:0 auto;padding:14px max(4vw,12px) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:600}
+.help{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--tray);font-size:15px}
+.intro{margin:0;font-size:16px;text-align:start}
+.intro li{margin-bottom:8px}
+.intro b{font-weight:600}
+.pics{display:grid;gap:6px}
+.grp{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}
+.grp span{flex:none;width:64px;font-size:13px;color:var(--mute)}
+.pics button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--tray);font-size:15px}
+.pics button[aria-pressed=true]{border-color:var(--shell);background:color-mix(in srgb,var(--shell) 14%,var(--tray))}
+.bar{display:flex;gap:8px;margin:12px 0 10px}
+.bar button{flex:1 1 0;min-height:44px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent);background:var(--tray);font-size:15px;white-space:nowrap}
+.housing{background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.fig{position:relative;aspect-ratio:20/24;background:#0b0a0a;border-radius:12px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.5)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tray{margin-top:12px;background:var(--tray);border-radius:16px;padding:8px 10px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.peg{aspect-ratio:1;width:100%;max-width:30px;justify-self:center;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55);transition:transform .15s;position:relative}
+.peg::after{content:"";position:absolute;inset:-7px}
+.peg[aria-pressed=true]{transform:scale(1.15);outline:2px solid var(--ink);outline-offset:2px}
+.peg.erase{background:repeating-linear-gradient(45deg,#ddd 0 3px,#bbb 3px 6px)}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);padding:20px}
+.dlg.on{display:grid}
+.dlg div{background:var(--tray);border-radius:18px;padding:20px;max-width:320px;text-align:center}
+.dlg p{margin:0 0 14px;font-size:17px}
+.dlg button{min-height:44px;padding:0 18px;border-radius:12px;border:0;margin:0 4px}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1>Glow Pegs</h1>
+    <button class="help" id="help" aria-haspopup="dialog">Instructions</button>
+  </div>
+  <nav class="pics" id="pics" aria-label="Pick a picture"></nav>
+  <div class="bar">
+    <button id="undo">Undo</button>
+    <button id="clear">Clear board</button>
+    <button id="mode">Light: steady</button>
+  </div>
+  <div class="housing">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Peg board. Tap a hole to place a peg."></canvas></div>
+  </div>
+  <div class="tray" id="tray" aria-label="Peg colours"></div>
+</div>
+<div class="dlg" id="hdlg" role="dialog" aria-label="Instructions"><div style="max-width:380px"><ul class="intro" style="padding-left:18px">
+<li><b>Pick a picture</b> to see a faint guide you can fill in, or choose Free draw.</li>
+<li><b>Choose a colour</b> under the board, then tap or drag to place pegs.</li>
+<li><b>Pull a peg</b> by tapping it with the same colour, or use the striped eraser.</li>
+<li><b>Light</b> switches between steady, twinkle and wave.</li>
+<li><b>Undo</b> steps back; <b>Clear board</b> starts over. Your board saves on this device.</li>
+</ul><button id="hclose" style="background:var(--shell);color:#fff;margin-top:6px">Got it</button></div></div>
+<div class="dlg" id="dlg"><div><p>Clear all the pegs?</p><button id="no" style="background:color-mix(in srgb,var(--ink) 10%,transparent)">Keep</button><button id="yes" style="background:var(--shell);color:#fff">Clear</button></div></div>
+
+<script>
+{
+const COLS=20,ROWS=24;
+const PAL={r:'#ff3b4e',o:'#ff8a1f',y:'#ffd93b',g:'#43e07a',d:'#1f9e4f',b:'#3aa8ff',p:'#b46bff',k:'#ff6fc8',n:'#b06a3b',w:'#fff6e8'};
+const KEYS=Object.keys(PAL);
+const PICS={
+  'Free draw':null,
+  Heart:['.rr...rr.','rrrr.rrrr','rrrrrrrrr','rrrrrrrrr','.rrrrrrr.','..rrrrr..','...rrr...','....r....'],
+  Flower:['...kkk...','..kkkkk..','.kkyyykk.','.kkyyykk.','..kkkkk..','...kkk...','....g....','.gg.g....','..ggg.gg.','....ggg..','....g....','....g....'],
+  House:['....r....','...rrr...','..rrrrr..','.rrrrrrr.','rrrrrrrrr','.wwwwwww.','.wbbwoow.','.wbbwoow.','.wwwwoow.','ggggggggg'],
+  Rainbow:['...rrrrr...','..rooooor..','.royyyyyor.','roygggggyor','oygbbbbbgyo','ygb.....bgy','gb.......bg','b.........b'],
+  Cat:['o.......o','oo.....oo','ooooooooo','oo.ooo.oo','ooooooooo','oooo.oooo','.ooooooo.','..ooooo..'],
+  "Christmas tree":[".......y.......", "......yyy......", ".......y.......", ".......g.......", "......dgg......", ".....dggrg.....", "....dggggyg....", ".....dgygg.....", "....dgggygr....", "...dgrggggyg...", "..dggggbggggy..", "....dgyggkg....", "...dgrgyggpg...", "..dgkgggyggbg..", ".dgggrgggyggpg.", "ddggggbgggyggrg", "......nnn......", ".byb..nnn..rkr.", ".yyy..nnn..kkk.", ".byb.......rkr."],
+  "Snowman":[".....bbbbb.....", ".....bbbbb.....", ".....bbbbb.....", ".....rrrrr.....", "...bbbbbbbbb...", "....wwwwwww....", "...ww.www.ww...", "...wwwwoowww...", "....wwwwwww....", "...rrrrrrrrr...", "n..wwwwwwrrw..n", ".nwwwwwbwwrrwn.", "..wwwwwwwwwww..", ".wwwwwwbwwwwww.", ".wwwwwwwwwwwww.", ".wwwwwwbwwwwww.", "..wwwwwwwwwww..", "...wwwwwwwww..."],
+  "Ornament":[".....y.y.....", "......y......", ".....yyy.....", "....rrrrr....", "..rrwrrrrrr..", ".rrwrrrrrrrr.", ".rrrrrrrrrrr.", "yyyyyyyyyyyyy", "rgrgrgrgrgrgr", "yyyyyyyyyyyyy", ".rrrrrrrrrrr.", ".rrrrrrrrrrr.", "..rrrrrrrrr..", "....rrrrr...."],
+  "Gift":["..rr.....rr..", ".r..r...r..r.", ".r...rrr...r.", "..rrrrrrrrr..", "dddddrrrddddd", "dddddrrrddddd", "gggggrrrggggg", "gwgggrrrgggwg", "rrrrrrrrrrrrr", "gggggrrrggggg", "ggwggrrrggwgg", "gggggrrrggggg", "gggggrrrggggg"],
+  "Candy cane":["...wrrw..", "..wrrwwr.", ".wr...rrw", "wr.....ww", "rr.....wr", ".......rr", ".......rw", ".......ww", ".......wr", ".......rr", ".......rw", ".......ww", ".......wr", ".......rr", ".......rw", ".......ww", ".......wr"],
+  "Star":[".......y.......", ".......y.......", "......yyy......", "......yyy......", ".yyyyyyyyyyyyy.", "..yyyyywyyyyy..", "...yyyywyyyy...", "....yyyyyyy....", "....yyyyyyy....", "...yyyy.yyyy...", "...yyy...yyy...", "..yyy.....yyy..", "..yy.......yy.."],
+  "Snowflake":[".......b.......", ".......w.......", "......www......", "...b..www..b...", "....w..w..w....", ".....w.w.w.....", "..w...www...w..", "bwwwwwwbwwwwwwb", "..w...www...w..", ".....w.w.w.....", "....w..w..w....", "...b..www..b...", "......www......", ".......w.......", ".......b......."],
+  "Wreath":[".....gggdg.....", "...ggrgggdgg...", "..dgggdgggrgg..", ".ggdgggdgggdgg.", ".gggdg...gggrg.", "grggg.....gggdg", "ggdg.......ggrd", "gggd.......dggg", "dggg.......gdgg", "grggg.....gggdg", ".gdgrr...rrggr.", ".ggdrrrdrrrdgg.", "..ggdgrrrgggd..", "...ggrrgrrgg...", "....rrdggrr...."],
+  "Gingerbread":["....nnnnn....", "...nnnnnnn...", "...n.nnn.n...", "...nnnnnnn...", "...nnwwwnn...", "....nnnnn....", "..nnnnnnnnn..", "nnnnnnrnnnnnn", "nwnnnnnnnnnwn", "nn..nnrnn..nn", "....nnnnn....", "....nnrnn....", "...nnnnnnn...", "...nnn.nnn...", "..nnn...nnn..", "..nwn...nwn..", "..nnn...nnn.."],
+  "Menorah":["........y........", "y.y.y.y.b.y.y.y.y", "b.b.b.b.b.b.b.b.b", "b.b.b.b.b.b.b.b.b", "b.b.b.b.b.b.b.b.b", "o.o.o.o.o.o.o.o.o", "ooooooooooooooooo", "........o........", "........o........", "......ooooo......"]
+};
+const GROUPS={Pictures:['Free draw','Heart','Flower','House','Rainbow','Cat'],Holiday:["Christmas tree", "Snowman", "Ornament", "Gift", "Candy cane", "Star", "Snowflake", "Wreath", "Gingerbread", "Menorah"]};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
+let board=new Array(COLS*ROWS).fill(''),guide=new Array(COLS*ROWS).fill('');
+let cur='r',pic='Free draw',mode=0,hist=[],geo={};
+
+function load(){try{const s=JSON.parse(localStorage.getItem('glowpegs')||'null');if(s&&s.board&&s.board.length===board.length){board=s.board;pic=PICS[s.pic]!==undefined?s.pic:'Free draw'}}catch(e){}}
+function save(){try{localStorage.setItem('glowpegs',JSON.stringify({board,pic}))}catch(e){}}
+
+function setGuide(){
+  guide.fill('');const g=PICS[pic];if(!g)return;
+  const h=g.length,w=Math.max(...g.map(r=>r.length));
+  const r0=Math.floor((ROWS-h)/2),c0=Math.floor((COLS-w)/2);
+  g.forEach((row,i)=>[...row].forEach((ch,j)=>{if(PAL[ch])guide[(r0+i)*COLS+c0+j]=ch}));
+}
+
+function size(){
+  const W=fig.clientWidth,H=fig.clientHeight,d=devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  const dx=Math.min(W/COLS,H/ROWS);
+  const dy=dx,bw=dx*(COLS-1),bh=dy*(ROWS-1);
+  geo={W,H,dx,dy,px:(W-bw)/2,py:(H-bh)/2,rad:dx*.3};
+  sprites();draw(0);
+}
+function pos(i){const r=Math.floor(i/COLS),c=i%COLS;return[geo.px+c*geo.dx,geo.py+r*geo.dy]}
+
+let SPR={},PH=[],SP=[];
+for(let i=0;i<COLS*ROWS;i++){PH.push(Math.random()*6.283);SP.push(.6+Math.random()*.9)}
+function sprites(){
+  const d=devicePixelRatio||1,rad=geo.rad,S=Math.ceil(rad*4*d);SPR={};
+  for(const k of KEYS){
+    const col=PAL[k],mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.scale(d,d);return[c,x]},m=S/d/2;
+    const[g,gx]=mk();const gl=gx.createRadialGradient(m,m,0,m,m,rad*2);gl.addColorStop(0,col+'aa');gl.addColorStop(1,col+'00');gx.fillStyle=gl;gx.fillRect(0,0,m*2,m*2);
+    const[p,px]=mk();const pg=px.createRadialGradient(m-rad*.3,m-rad*.35,rad*.1,m,m,rad);pg.addColorStop(0,'#fff');pg.addColorStop(.35,col);pg.addColorStop(1,col);px.fillStyle=pg;px.beginPath();px.arc(m,m,rad,0,7);px.fill();
+    SPR[k]={g,p,h:m};
+  }
+}
+function level(i,t){
+  if(mode===1){const v=.5+.5*Math.sin(t*.0022*SP[i]+PH[i]);return .25+.75*v*v}
+  if(mode===2){const r=Math.floor(i/COLS),c=i%COLS;const v=.5+.5*Math.sin(t*.003-(r+c)*.45);return .3+.7*v}
+  return 1;
+}
+function draw(t){
+  const{W,H,rad}=geo;ctx.clearRect(0,0,W,H);
+  for(let i=0;i<board.length;i++){
+    const[x,y]=pos(i),k=board[i];
+    if(!k){
+      ctx.beginPath();ctx.arc(x,y,rad*.42,0,7);ctx.fillStyle='#1d1b1a';ctx.fill();
+      if(guide[i]){ctx.beginPath();ctx.arc(x,y,rad*.8,0,7);ctx.strokeStyle=PAL[guide[i]]+'66';ctx.lineWidth=1.5;ctx.stroke()}
+      continue;
+    }
+    const a=level(i,t),sp=SPR[k],h=sp.h;
+    ctx.globalAlpha=a;ctx.drawImage(sp.g,x-h,y-h,h*2,h*2);
+    ctx.globalAlpha=.45+.55*a;ctx.drawImage(sp.p,x-h,y-h,h*2,h*2);
+  }
+  ctx.globalAlpha=1;
+}
+let raf=0;function loop(t){draw(t);raf=mode?requestAnimationFrame(loop):0}
+
+function hit(e){
+  const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  const r=Math.round((y-geo.py)/geo.dy);if(r<0||r>=ROWS)return-1;
+  const c=Math.round((x-geo.px)/geo.dx);if(c<0||c>=COLS)return-1;
+  const[cx,cy]=pos(r*COLS+c);return Math.hypot(x-cx,y-cy)<geo.dx*.6?r*COLS+c:-1;
+}
+let stroke=null;
+cv.addEventListener('pointerdown',e=>{
+  const i=hit(e);if(i<0)return;cv.setPointerCapture(e.pointerId);
+  hist.push(board.slice());if(hist.length>60)hist.shift();
+  stroke=(cur==='x'||board[i]===cur)?'erase':'paint';apply(i);
+});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const i=hit(e);if(i>=0)apply(i)});
+const end=()=>{if(stroke){stroke=null;save()}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function apply(i){const v=stroke==='erase'?'':cur;if(board[i]!==v){board[i]=v;if(!mode)draw(0)}}
+
+function renderTray(){
+  $('tray').innerHTML=KEYS.map(k=>`<button class="peg" style="--c:${PAL[k]}" data-k="${k}" aria-label="${k}" aria-pressed="${k===cur}"></button>`).join('')+`<button class="peg erase" data-k="x" aria-label="Pull pegs" aria-pressed="${cur==='x'}"></button>`;
+}
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.peg');if(!b)return;cur=b.dataset.k;renderTray()});
+function renderPics(){$('pics').innerHTML=Object.entries(GROUPS).map(([g,ns])=>`<div class="grp"><span>${g}</span>${ns.map(n=>`<button data-n="${n}" aria-pressed="${n===pic}">${n}</button>`).join('')}</div>`).join('')}
+$('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pic=b.dataset.n;setGuide();renderPics();save();if(!mode)draw(0)});
+$('undo').onclick=()=>{if(!hist.length)return;board=hist.pop();save();if(!mode)draw(0)};
+$('help').onclick=()=>$('hdlg').classList.add('on');
+$('hclose').onclick=()=>$('hdlg').classList.remove('on');
+$('hdlg').addEventListener('click',e=>{if(e.target.id==='hdlg')$('hdlg').classList.remove('on')});
+$('clear').onclick=()=>$('dlg').classList.add('on');
+$('no').onclick=()=>$('dlg').classList.remove('on');
+$('yes').onclick=()=>{hist.push(board.slice());board.fill('');save();$('dlg').classList.remove('on');if(!mode)draw(0)};
+$('mode').onclick=()=>{
+  mode=(mode+1)%3;$('mode').textContent='Light: '+['steady','twinkle','wave'][mode];
+  if(mode&&!raf)raf=requestAnimationFrame(loop);else if(!mode)draw(0);
+};
+
+load();setGuide();renderTray();renderPics();
+const ro=new ResizeObserver(size);ro.observe(fig);
+}
+</script>
+</body>
+</html>
