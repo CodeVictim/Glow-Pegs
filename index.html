@@ -195,8 +195,9 @@ function drawCell(i,t){
   const s=geo.s,[x,y]=pos(i),k=board[i],hov=i===hoverI,foc=i===focusI&&kbFocus;
   if(!k){
     circle(x,y,3*s);ctx.fillStyle=HOLE;ctx.fill();
-    if(guide[i]){hov?ringAt(x,y,(7-1.25)*s,2.5*s,PAL[guide[i]]):ringAt(x,y,(6.5-.75)*s,1.5*s,PAL[guide[i]]+'66')}
-    else if(hov){ringAt(x,y,5*s,1.5*s,cur==='x'?ERASE:PAL[cur])}
+    const tool=cur==='x'?ERASE:PAL[cur];/* hover and focus preview the colour the user has selected, not the template's */
+    if(guide[i]){(hov||foc)?ringAt(x,y,(7-1.25)*s,2.5*s,tool):ringAt(x,y,(6.5-.75)*s,1.5*s,PAL[guide[i]]+'66')}
+    else if(hov||foc){ringAt(x,y,5*s,1.5*s,tool)}
     if(foc)ringAt(x,y,9*s,2*s,focusCol);
     return;
   }
