@@ -35,12 +35,12 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .pill{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
 .pill:hover,.btn:hover:not(:disabled),.cat-btn:hover{background:var(--surface-hover)}
 .picker{position:relative;display:flex;gap:8px;height:44px}
-.cat-btn{flex:none;width:98px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 12px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
+.cat-btn{flex:none;width:98px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px}
 .cat-btn svg{width:12px;height:7px;transition:transform .15s}
 .cat-btn[aria-expanded=true] svg{transform:rotate(180deg)}
-.rail{flex:1 1 auto;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px;margin:-4px -4px -4px -4px;scroll-padding-inline:4px}
+.rail{flex:1 1 auto;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px;margin:-4px -4px -4px -4px;scroll-padding-inline:4px}
 .rail::-webkit-scrollbar{display:none}
-.chip{flex:none;height:40px;padding:0 8px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;white-space:nowrap}
+.chip{flex:none;height:40px;padding:0 8px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px;white-space:nowrap}
 .chip:hover{background:var(--surface-hover)}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel);text-decoration:underline;text-underline-offset:3px}
 .chip[aria-pressed=true]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -55,7 +55,7 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .menu li[aria-selected=true]::after{content:"●";font-size:10px}
 .menu li:focus-visible,.menu li.kb{box-shadow:inset 0 0 0 2px var(--focus)}
 .bar{display:flex;gap:8px}
-.btn{flex:1 1 0;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;white-space:nowrap}
+.btn{flex:1 1 0;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px;white-space:nowrap}
 .btn:disabled{color:var(--muted)}
 .housing{background:linear-gradient(180deg,var(--h-top),var(--h-bot));border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
 .fig{position:relative;aspect-ratio:20/24;background:#0b0a0a;border-radius:12px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.5)}
@@ -222,7 +222,11 @@ $('tray').addEventListener('click',e=>{const b=e.target.closest('.peg');if(!b)re
 const rail=$('rail');
 function renderChips(){
   rail.innerHTML=CATS[cat].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===pic}">${n}</button>`).join('');
+  snapChips();
 }
+/* Figma sizes text boxes to whole pixels; round label widths up the same way so chip spacing matches the file */
+function snapChips(){for(const c of rail.children){c.style.width='';const w=c.getBoundingClientRect().width-20;c.style.width=Math.ceil(w-.01)+20+'px'}}
+if(document.fonts)document.fonts.ready.then(snapChips);
 rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;pic=b.dataset.n;setGuide();save();redraw();for(const c of rail.children)c.setAttribute('aria-pressed',c===b)});
 rail.addEventListener('focusin',e=>{const b=e.target.closest('.chip');if(b)b.scrollIntoView({inline:'nearest',block:'nearest'})});
 
