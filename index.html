@@ -56,7 +56,7 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .menu li:focus-visible,.menu li.kb{box-shadow:inset 0 0 0 2px var(--focus)}
 .bar{display:flex;gap:8px}
 .btn{flex:1 1 0;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px;white-space:nowrap}
-.btn:disabled{color:var(--muted)}
+.btn:disabled{color:var(--muted);border-style:dashed}
 .housing{background:linear-gradient(180deg,var(--h-top),var(--h-bot));border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
 .fig{position:relative;aspect-ratio:20/24;background:#0b0a0a;border-radius:12px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.5)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -146,8 +146,8 @@ const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 let board=new Array(COLS*ROWS).fill(''),guide=new Array(COLS*ROWS).fill('');
 let cur='r',pic=null,cat='Default',mode=0,hist=[],geo={};
 
-function load(){try{const s=JSON.parse(localStorage.getItem('glowpegs')||'null');if(s&&s.board&&s.board.length===board.length){board=s.board;pic=s.pic&&PICS[s.pic]!==undefined?s.pic:null}}catch(e){}}
-function save(){try{localStorage.setItem('glowpegs',JSON.stringify({board,pic}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('glowpegs')||'null');if(s&&s.board&&s.board.length===board.length){board=s.board;pic=s.pic&&PICS[s.pic]!==undefined?s.pic:null;if(Array.isArray(s.hist))hist=s.hist.filter(h=>Array.isArray(h)&&h.length===board.length).slice(-60)}}catch(e){}}
+function save(){try{localStorage.setItem('glowpegs',JSON.stringify({board,pic,hist}))}catch(e){}}
 
 function setGuide(){
   guide.fill('');const g=pic&&PICS[pic];if(!g)return;
