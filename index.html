@@ -8,79 +8,110 @@
 @font-face{font-family:Fredoka;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fredoka-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
-/* VOICE: quiet, nostalgic toy — no scores, no timers, nothing pulling you back
-   IDEA: the backlit peg board itself, in a chunky plastic housing
-   PICTURE: the board fills the screen; palette tray below like the peg bin
-   COLOUR and TYPE: black board, warm plastic housing, candy peg colours; Fredoka
-   LAYOUT: title row, board, tray, quiet actions */
-:root{color-scheme:light dark;--bg:light-dark(#f1e9dc,#14110f);--ink:light-dark(#2a2420,#efe7dc);--shell:light-dark(#e2553b,#b8402b);--shell2:light-dark(#c4432c,#8e2f20);--tray:light-dark(#fffaf2,#221d1a);--mute:light-dark(#6d625a,#a99d92)}
+/* Tokens mirror the Figma "Signature" palette (Light | Dark). Board, peg and swatch colours are intentional exceptions. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1e9dc,#14110f);
+--surface:light-dark(#dfd5c6,#381a3f);--surface-hover:light-dark(#d2d6d9,#4a1222);
+--tonal:light-dark(#d2d6d9,#381a3f);--tonal-hover:light-dark(#b08272,#4a1222);
+--ink:light-dark(#2c0c16,#dfd5c6);--muted:light-dark(#381a3f,#8e9296);--outline:light-dark(#381a3f,#8e9296);
+--accent:light-dark(#4a1222,#b08272);--accent-hover:light-dark(#2c0c16,#dfd5c6);--on-accent:light-dark(#dfd5c6,#2c0c16);
+--focus:light-dark(#a25a24,#b08272);--sel:light-dark(#4a1222,#b08272);--on-sel:light-dark(#dfd5c6,#2c0c16);
+--h-top:#b08272;--h-bot:light-dark(#4a1222,#2c0c16);--chip-off:light-dark(#8e9296,#9ca0a4);--ring:light-dark(#2a2420,#efe7dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:620px;margin:0 auto;padding:14px max(4vw,12px) 28px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-h1{font-size:32px;line-height:1.05;margin:0;font-weight:600}
-.help{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--tray);font-size:15px}
-.intro{margin:0;font-size:16px;text-align:start}
-.intro li{margin-bottom:8px}
-.intro b{font-weight:600}
-.pics{display:grid;gap:6px}
-.grp{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}
-.grp span{flex:none;width:64px;font-size:13px;color:var(--mute)}
-.pics button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--tray);font-size:15px}
-.pics button[aria-pressed=true]{border-color:var(--shell);background:color-mix(in srgb,var(--shell) 14%,var(--tray))}
-.bar{display:flex;gap:8px;margin:12px 0 10px}
-.bar button{flex:1 1 0;min-height:44px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent);background:var(--tray);font-size:15px;white-space:nowrap}
-.housing{background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.wrap{max-width:620px;margin:0 auto;padding:14px 12px 28px;display:grid;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
+.pill:hover,.btn:hover:not(:disabled),.cat-btn:hover{background:var(--surface-hover)}
+.picker{position:relative;display:flex;gap:8px;height:44px}
+.cat-btn{flex:none;width:98px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 12px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
+.cat-btn svg{width:12px;height:7px;transition:transform .15s}
+.cat-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.rail{flex:1 1 auto;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px;margin:-4px -4px -4px -4px;scroll-padding-inline:4px}
+.rail::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 8px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;white-space:nowrap}
+.chip:hover{background:var(--surface-hover)}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel);text-decoration:underline;text-underline-offset:3px}
+.chip[aria-pressed=true]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.chip:disabled{background:var(--tonal);border-color:color-mix(in srgb,var(--outline) 32%,transparent);color:var(--chip-off)}
+.chip:focus-visible{outline-color:var(--ink)}
+.scrim{position:fixed;inset:0;z-index:20}
+.menu{position:absolute;left:0;top:49px;z-index:21;width:148px;margin:0;padding:4px;list-style:none;display:grid;gap:2px;background:var(--surface);border:1px solid var(--outline);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.menu[hidden],.scrim[hidden]{display:none}
+.menu li{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:8px;font-size:15px;cursor:pointer;outline:none}
+.menu li:hover{background:var(--surface-hover)}
+.menu li[aria-selected=true]{background:var(--tonal)}
+.menu li[aria-selected=true]::after{content:"●";font-size:10px}
+.menu li:focus-visible,.menu li.kb{box-shadow:inset 0 0 0 2px var(--focus)}
+.bar{display:flex;gap:8px}
+.btn{flex:1 1 0;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;white-space:nowrap}
+.btn:disabled{color:var(--muted)}
+.housing{background:linear-gradient(180deg,var(--h-top),var(--h-bot));border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
 .fig{position:relative;aspect-ratio:20/24;background:#0b0a0a;border-radius:12px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.5)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.tray{margin-top:12px;background:var(--tray);border-radius:16px;padding:8px 10px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.peg{aspect-ratio:1;width:100%;max-width:30px;justify-self:center;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55);transition:transform .15s;position:relative}
+.tray{background:var(--surface);border-radius:16px;padding:6px 5px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.peg{aspect-ratio:1;width:100%;max-width:30px;justify-self:center;align-self:center;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55);transition:transform .15s;position:relative;margin:4px 0}
 .peg::after{content:"";position:absolute;inset:-7px}
-.peg[aria-pressed=true]{transform:scale(1.15);outline:2px solid var(--ink);outline-offset:2px}
+.peg[aria-pressed=true]{transform:scale(1.12);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55),0 0 0 2px var(--surface),0 0 0 4px var(--ring)}
+.peg:focus-visible{outline-offset:6px}
 .peg.erase{background:repeating-linear-gradient(45deg,#ddd 0 3px,#bbb 3px 6px)}
-.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);padding:20px}
-.dlg.on{display:grid}
-.dlg div{background:var(--tray);border-radius:18px;padding:20px;max-width:320px;text-align:center}
-.dlg p{margin:0 0 14px;font-size:17px}
-.dlg button{min-height:44px;padding:0 18px;border-radius:12px;border:0;margin:0 4px}
+dialog{border:0;padding:20px;border-radius:18px;background:var(--surface);color:var(--ink);width:min(320px,calc(100vw - 40px));box-shadow:0 12px 32px rgba(0,0,0,.2);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog p{margin:0 0 14px;font-size:16px}
+.intro{margin:0 0 14px;padding-left:18px;font-size:16px;text-align:start}
+.intro li{margin-bottom:8px}
+.intro b{font-weight:600}
+.mbtn{min-height:44px;padding:0 18px;border-radius:12px;border:0;margin:0 4px;font-size:15px;font-weight:500}
+.primary{background:var(--accent);color:var(--on-accent)}.primary:hover{background:var(--accent-hover)}
+.tonal{background:var(--tonal);color:var(--ink)}.tonal:hover{background:var(--tonal-hover)}
 </style>
 <div class="wrap">
   <div class="top">
     <h1>Glow Pegs</h1>
-    <button class="help" id="help" aria-haspopup="dialog">Instructions</button>
+    <button class="pill" id="help" aria-haspopup="dialog">Instructions</button>
   </div>
-  <nav class="pics" id="pics" aria-label="Pick a picture"></nav>
+  <div class="picker">
+    <span class="sr" id="catname">Picture category</span>
+    <button class="cat-btn" id="catbtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="catmenu" aria-labelledby="catname catlabel"><span id="catlabel">Default</span><svg viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="rail" id="rail" role="group" aria-label="Pictures"></div>
+    <div class="scrim" id="scrim" hidden></div>
+    <ul class="menu" id="catmenu" role="listbox" aria-labelledby="catname" hidden></ul>
+  </div>
   <div class="bar">
-    <button id="undo">Undo</button>
-    <button id="clear">Clear board</button>
-    <button id="mode">Light: steady</button>
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="clear" aria-haspopup="dialog">Clear board</button>
+    <button class="btn" id="mode">Light: steady</button>
   </div>
   <div class="housing">
     <div class="fig" id="fig"><canvas id="cv" aria-label="Peg board. Tap a hole to place a peg."></canvas></div>
   </div>
-  <div class="tray" id="tray" aria-label="Peg colours"></div>
+  <div class="tray" id="tray" role="group" aria-label="Peg colour and eraser"></div>
 </div>
-<div class="dlg" id="hdlg" role="dialog" aria-label="Instructions"><div style="max-width:380px"><ul class="intro" style="padding-left:18px">
+<dialog id="hdlg" aria-label="Instructions"><ul class="intro">
 <li><b>Pick a picture</b> to see a faint guide you can fill in, or choose Free draw.</li>
 <li><b>Choose a colour</b> under the board, then tap or drag to place pegs.</li>
 <li><b>Pull a peg</b> by tapping it with the same colour, or use the striped eraser.</li>
 <li><b>Light</b> switches between steady, twinkle and wave.</li>
 <li><b>Undo</b> steps back; <b>Clear board</b> starts over. Your board saves on this device.</li>
-</ul><button id="hclose" style="background:var(--shell);color:#fff;margin-top:6px">Got it</button></div></div>
-<div class="dlg" id="dlg"><div><p>Clear all the pegs?</p><button id="no" style="background:color-mix(in srgb,var(--ink) 10%,transparent)">Keep</button><button id="yes" style="background:var(--shell);color:#fff">Clear</button></div></div>
+</ul><button class="mbtn primary" id="hclose">Got it</button></dialog>
+<dialog id="dlg" aria-label="Clear board"><p>Clear all the pegs?</p><button class="mbtn tonal" id="no" autofocus>Keep</button><button class="mbtn primary" id="yes">Clear</button></dialog>
 
 <script>
 {
 const COLS=20,ROWS=24;
 const PAL={r:'#ff3b4e',o:'#ff8a1f',y:'#ffd93b',g:'#43e07a',d:'#1f9e4f',b:'#3aa8ff',p:'#b46bff',k:'#ff6fc8',n:'#b06a3b',w:'#fff6e8'};
+const NAMES={r:'Red',o:'Orange',y:'Yellow',g:'Green',d:'Dark green',b:'Blue',p:'Purple',k:'Pink',n:'Brown',w:'White',x:'Eraser'};
 const KEYS=Object.keys(PAL);
 const PICS={
   'Free draw':null,
@@ -100,17 +131,20 @@ const PICS={
   "Gingerbread":["....nnnnn....", "...nnnnnnn...", "...n.nnn.n...", "...nnnnnnn...", "...nnwwwnn...", "....nnnnn....", "..nnnnnnnnn..", "nnnnnnrnnnnnn", "nwnnnnnnnnnwn", "nn..nnrnn..nn", "....nnnnn....", "....nnrnn....", "...nnnnnnn...", "...nnn.nnn...", "..nnn...nnn..", "..nwn...nwn..", "..nnn...nnn.."],
   "Menorah":["........y........", "y.y.y.y.b.y.y.y.y", "b.b.b.b.b.b.b.b.b", "b.b.b.b.b.b.b.b.b", "b.b.b.b.b.b.b.b.b", "o.o.o.o.o.o.o.o.o", "ooooooooooooooooo", "........o........", "........o........", "......ooooo......"]
 };
-const GROUPS={Pictures:['Free draw','Heart','Flower','House','Rainbow','Cat'],Holiday:["Christmas tree", "Snowman", "Ornament", "Gift", "Candy cane", "Star", "Snowflake", "Wreath", "Gingerbread", "Menorah"]};
+const DEF=['Heart','Flower','House','Rainbow','Cat'];
+const HOL=['Christmas tree','Snowman','Ornament','Gift','Candy cane','Star','Snowflake','Wreath','Gingerbread','Menorah'];
+const CATS={Default:['Free draw',...DEF],Holiday:['Free draw',...HOL],All:['Free draw',...DEF,...HOL]};
+const CAT_NAMES=Object.keys(CATS);
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 let board=new Array(COLS*ROWS).fill(''),guide=new Array(COLS*ROWS).fill('');
-let cur='r',pic='Free draw',mode=0,hist=[],geo={};
+let cur='r',pic=null,cat='Default',mode=0,hist=[],geo={};
 
-function load(){try{const s=JSON.parse(localStorage.getItem('glowpegs')||'null');if(s&&s.board&&s.board.length===board.length){board=s.board;pic=PICS[s.pic]!==undefined?s.pic:'Free draw'}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('glowpegs')||'null');if(s&&s.board&&s.board.length===board.length){board=s.board;pic=s.pic&&PICS[s.pic]!==undefined?s.pic:null}}catch(e){}}
 function save(){try{localStorage.setItem('glowpegs',JSON.stringify({board,pic}))}catch(e){}}
 
 function setGuide(){
-  guide.fill('');const g=PICS[pic];if(!g)return;
+  guide.fill('');const g=pic&&PICS[pic];if(!g)return;
   const h=g.length,w=Math.max(...g.map(r=>r.length));
   const r0=Math.floor((ROWS-h)/2),c0=Math.floor((COLS-w)/2);
   g.forEach((row,i)=>[...row].forEach((ch,j)=>{if(PAL[ch])guide[(r0+i)*COLS+c0+j]=ch}));
@@ -158,6 +192,7 @@ function draw(t){
   ctx.globalAlpha=1;
 }
 let raf=0;function loop(t){draw(t);raf=mode?requestAnimationFrame(loop):0}
+const redraw=()=>{if(!mode)draw(0)};
 
 function hit(e){
   const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
@@ -165,36 +200,80 @@ function hit(e){
   const c=Math.round((x-geo.px)/geo.dx);if(c<0||c>=COLS)return-1;
   const[cx,cy]=pos(r*COLS+c);return Math.hypot(x-cx,y-cy)<geo.dx*.6?r*COLS+c:-1;
 }
+const syncUndo=()=>{$('undo').disabled=!hist.length};
 let stroke=null;
 cv.addEventListener('pointerdown',e=>{
   const i=hit(e);if(i<0)return;cv.setPointerCapture(e.pointerId);
-  hist.push(board.slice());if(hist.length>60)hist.shift();
+  hist.push(board.slice());if(hist.length>60)hist.shift();syncUndo();
   stroke=(cur==='x'||board[i]===cur)?'erase':'paint';apply(i);
 });
 cv.addEventListener('pointermove',e=>{if(!stroke)return;const i=hit(e);if(i>=0)apply(i)});
 const end=()=>{if(stroke){stroke=null;save()}};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-function apply(i){const v=stroke==='erase'?'':cur;if(board[i]!==v){board[i]=v;if(!mode)draw(0)}}
+function apply(i){const v=stroke==='erase'?'':cur;if(board[i]!==v){board[i]=v;redraw()}}
 
+/* Colour tray */
 function renderTray(){
-  $('tray').innerHTML=KEYS.map(k=>`<button class="peg" style="--c:${PAL[k]}" data-k="${k}" aria-label="${k}" aria-pressed="${k===cur}"></button>`).join('')+`<button class="peg erase" data-k="x" aria-label="Pull pegs" aria-pressed="${cur==='x'}"></button>`;
+  $('tray').innerHTML=KEYS.map(k=>`<button class="peg" style="--c:${PAL[k]}" data-k="${k}" aria-label="${NAMES[k]}" aria-pressed="${k===cur}"></button>`).join('')+`<button class="peg erase" data-k="x" aria-label="Eraser" aria-pressed="${cur==='x'}"></button>`;
 }
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.peg');if(!b)return;cur=b.dataset.k;renderTray()});
-function renderPics(){$('pics').innerHTML=Object.entries(GROUPS).map(([g,ns])=>`<div class="grp"><span>${g}</span>${ns.map(n=>`<button data-n="${n}" aria-pressed="${n===pic}">${n}</button>`).join('')}</div>`).join('')}
-$('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pic=b.dataset.n;setGuide();renderPics();save();if(!mode)draw(0)});
-$('undo').onclick=()=>{if(!hist.length)return;board=hist.pop();save();if(!mode)draw(0)};
-$('help').onclick=()=>$('hdlg').classList.add('on');
-$('hclose').onclick=()=>$('hdlg').classList.remove('on');
-$('hdlg').addEventListener('click',e=>{if(e.target.id==='hdlg')$('hdlg').classList.remove('on')});
-$('clear').onclick=()=>$('dlg').classList.add('on');
-$('no').onclick=()=>$('dlg').classList.remove('on');
-$('yes').onclick=()=>{hist.push(board.slice());board.fill('');save();$('dlg').classList.remove('on');if(!mode)draw(0)};
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.peg');if(!b)return;cur=b.dataset.k;for(const p of $('tray').children)p.setAttribute('aria-pressed',p===b)});
+
+/* Picture chips: filter changes the list only, never the board or guide */
+const rail=$('rail');
+function renderChips(){
+  rail.innerHTML=CATS[cat].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===pic}">${n}</button>`).join('');
+}
+rail.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;pic=b.dataset.n;setGuide();save();redraw();for(const c of rail.children)c.setAttribute('aria-pressed',c===b)});
+rail.addEventListener('focusin',e=>{const b=e.target.closest('.chip');if(b)b.scrollIntoView({inline:'nearest',block:'nearest'})});
+
+/* Category dropdown (listbox) */
+const catbtn=$('catbtn'),menu=$('catmenu'),scrim=$('scrim');
+let active=0;
+function renderMenu(){menu.innerHTML=CAT_NAMES.map((c,i)=>`<li role="option" id="opt-${c}" tabindex="-1" aria-selected="${c===cat}" data-c="${c}">${c}</li>`).join('')}
+function openMenu(focusIdx){
+  renderMenu();menu.hidden=false;scrim.hidden=false;catbtn.setAttribute('aria-expanded','true');
+  active=focusIdx??CAT_NAMES.indexOf(cat);focusOpt(active);
+}
+function focusOpt(i){active=(i+CAT_NAMES.length)%CAT_NAMES.length;const li=menu.children[active];li.focus();for(const o of menu.children)o.classList.toggle('kb',o===li)}
+function closeMenu(refocus=true){if(menu.hidden)return;menu.hidden=true;scrim.hidden=true;catbtn.setAttribute('aria-expanded','false');if(refocus)catbtn.focus()}
+function commit(c){
+  closeMenu();if(c===cat)return;
+  cat=c;$('catlabel').textContent=c;renderChips();rail.scrollLeft=0;
+}
+catbtn.addEventListener('click',()=>menu.hidden?openMenu():closeMenu());
+catbtn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu()}});
+menu.addEventListener('click',e=>{const li=e.target.closest('li');if(li)commit(li.dataset.c)});
+menu.addEventListener('mousemove',e=>{for(const o of menu.children)o.classList.remove('kb')});
+menu.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focusOpt(active+1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();focusOpt(active-1)}
+  else if(e.key==='Home'){e.preventDefault();focusOpt(0)}
+  else if(e.key==='End'){e.preventDefault();focusOpt(CAT_NAMES.length-1)}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();commit(CAT_NAMES[active])}
+  else if(e.key==='Escape'){e.preventDefault();closeMenu()}
+  else if(e.key==='Tab'){closeMenu(false)}
+});
+scrim.addEventListener('pointerdown',e=>{e.preventDefault();closeMenu()});
+
+/* Actions */
+$('undo').onclick=()=>{if(!hist.length)return;board=hist.pop();syncUndo();save();redraw()};
 $('mode').onclick=()=>{
   mode=(mode+1)%3;$('mode').textContent='Light: '+['steady','twinkle','wave'][mode];
   if(mode&&!raf)raf=requestAnimationFrame(loop);else if(!mode)draw(0);
 };
 
-load();setGuide();renderTray();renderPics();
+/* Dialogs: native modal = focus stays inside, backdrop blocks the page, focus returns to the trigger */
+function wire(d,trigger){
+  trigger.addEventListener('click',()=>d.showModal());
+  d.addEventListener('close',()=>trigger.focus());
+  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+}
+wire($('hdlg'),$('help'));wire($('dlg'),$('clear'));
+$('hclose').onclick=()=>$('hdlg').close();
+$('no').onclick=()=>$('dlg').close();
+$('yes').onclick=()=>{hist.push(board.slice());syncUndo();board.fill('');save();$('dlg').close();redraw()};
+
+load();setGuide();renderTray();renderChips();syncUndo();
 const ro=new ResizeObserver(size);ro.observe(fig);
 }
 </script>
