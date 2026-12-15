@@ -33,7 +33,7 @@ button:disabled{cursor:default}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .pill{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
-.pill:hover,.btn:hover:not(:disabled),.cat-btn:hover{background:var(--surface-hover)}
+.pill:is(:hover,:active),.btn:is(:hover,:active):not(:disabled),.cat-btn:is(:hover,:active){background:var(--surface-hover)}
 .picker{position:relative;display:flex;gap:8px;height:44px}
 .cat-btn{flex:none;width:98px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:12px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px}
 .cat-btn svg{width:12px;height:7px;transition:transform .15s}
@@ -41,9 +41,9 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .rail{flex:1 1 auto;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px;margin:-4px -4px -4px -4px;scroll-padding-inline:4px}
 .rail::-webkit-scrollbar{display:none}
 .chip{flex:none;height:40px;padding:0 8px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500;line-height:18px;white-space:nowrap}
-.chip:hover{background:var(--surface-hover)}
+.chip:is(:hover,:active):not(:disabled){background:var(--surface-hover)}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel);text-decoration:underline;text-underline-offset:3px}
-.chip[aria-pressed=true]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.chip[aria-pressed=true]:is(:hover,:active){background:var(--accent-hover);border-color:var(--accent-hover)}
 .chip:disabled{background:var(--tonal);border-color:color-mix(in srgb,var(--outline) 32%,transparent);color:var(--chip-off)}
 .chip:focus-visible{outline-color:var(--ink)}
 .scrim{position:fixed;inset:0;z-index:20}
@@ -66,6 +66,7 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .peg i{position:absolute;inset:11.11%;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55);transition:inset .12s}
 .peg::after{content:"";position:absolute;inset:-7px}
 @media (hover:hover){.peg:hover i{inset:5.56%}}
+.peg:active i{inset:5.56%}
 .peg[aria-pressed=true] i{inset:5.56%}
 .peg[aria-pressed=true]::before{content:"";position:absolute;inset:-5.56%;border-radius:50%;border:2px solid var(--ring)}
 .peg:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
@@ -78,8 +79,8 @@ dialog p{margin:0 0 14px;font-size:16px}
 .intro li{margin-bottom:8px}
 .intro b{font-weight:600}
 .mbtn{min-height:44px;padding:0 18px;border-radius:12px;border:0;margin:0 4px;font-size:15px;font-weight:500}
-.primary{background:var(--accent);color:var(--on-accent)}.primary:hover{background:var(--accent-hover)}
-.tonal{background:var(--tonal);color:var(--ink)}.tonal:hover{background:var(--tonal-hover)}
+.primary{background:var(--accent);color:var(--on-accent)}.primary:is(:hover,:active){background:var(--accent-hover)}
+.tonal{background:var(--tonal);color:var(--ink)}.tonal:is(:hover,:active){background:var(--tonal-hover)}
 </style>
 <div class="wrap">
   <div class="top">
