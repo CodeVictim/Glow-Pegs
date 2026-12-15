@@ -44,6 +44,7 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .chip:is(:hover,:active):not(:disabled){background:var(--surface-hover)}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel);text-decoration:underline;text-underline-offset:3px}
 .chip[aria-pressed=true]:is(:hover,:active){background:var(--accent-hover);border-color:var(--accent-hover)}
+.chip:focus-visible{outline-color:var(--ink)}
 .chip:disabled{background:var(--tonal);border-color:color-mix(in srgb,var(--outline) 32%,transparent);color:var(--chip-off)}
 .scrim{position:fixed;inset:0;z-index:20}
 .menu{position:absolute;left:0;top:49px;z-index:21;width:148px;margin:0;padding:4px;list-style:none;display:grid;gap:2px;background:var(--surface);border:1px solid var(--outline);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
