@@ -30,8 +30,12 @@ button:disabled{cursor:default}
 <body>
 <style>
 .wrap{max-width:620px;margin:0 auto;padding:14px 12px 24px;display:grid;gap:12px}
+.cs{display:flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:10px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;text-align:center;line-height:18px}
+.cs:hover{background:var(--tonal-hover);color:#14110f}
+.cs:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cs b{font-weight:600}
 /* fit the whole app in the window on laptops/desktops: the board is the tall part, so cap the column width by the window height */
-@media (min-width:600px){.wrap{max-width:max(400px,min(620px,calc((100dvh - 300px) * 5 / 6 + 44px)))}}
+@media (min-width:600px){.wrap{padding-bottom:16px;max-width:max(380px,min(620px,calc((100dvh - 348px) * 5 / 6 + 44px)))}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .pill{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--outline);background:var(--surface);font-size:15px;font-weight:500}
@@ -87,6 +91,7 @@ dialog p{margin:0 0 14px;font-size:16px;line-height:1.5}
 .tonal:focus-visible{outline-color:light-dark(#a25a24,#d6b08a)}
 </style>
 <div class="wrap">
+  <a class="cs" href="https://glow-pegs.vercel.app/lessons/"><span><b>Case study</b> · how it was made and lessons learned</span><span aria-hidden="true">→</span></a>
   <div class="top">
     <h1>Glow Pegs</h1>
     <button class="pill" id="help" aria-haspopup="dialog">Instructions</button>
