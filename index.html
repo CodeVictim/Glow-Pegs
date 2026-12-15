@@ -95,7 +95,7 @@ dialog p{margin:0 0 14px;font-size:16px}
     <ul class="menu" id="catmenu" role="listbox" aria-labelledby="catname" hidden></ul>
   </div>
   <div class="bar">
-    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="undo">Undo</button>
     <button class="btn" id="clear" aria-haspopup="dialog">Clear board</button>
     <button class="btn" id="mode">Light: steady</button>
   </div>
@@ -206,7 +206,7 @@ function hit(e){
   const c=Math.round((x-geo.px)/geo.dx);if(c<0||c>=COLS)return-1;
   const[cx,cy]=pos(r*COLS+c);return Math.hypot(x-cx,y-cy)<geo.dx*.6?r*COLS+c:-1;
 }
-const syncUndo=()=>{$('undo').disabled=!hist.length};
+const syncUndo=()=>{};
 let stroke=null;
 cv.addEventListener('pointerdown',e=>{
   const i=hit(e);if(i<0)return;cv.setPointerCapture(e.pointerId);
