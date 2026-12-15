@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Pegs: lessons learned</title>
+<meta name="description" content="What I learned taking a calm peg-art app from an AI prototype, to a Figma design system, to a live web app.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Glow Pegs: lessons learned">
+<meta property="og:description" content="What I learned taking a calm peg-art app from an AI prototype, to a Figma design system, to a live web app.">
+<meta property="og:image" content="https://glow-pegs.vercel.app/lessons/og.jpg">
+<meta property="og:url" content="https://glow-pegs.vercel.app/lessons/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Fredoka;font-weight:400;font-display:swap;src:url(fredoka-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fredoka-latin-600-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;
+--bg:light-dark(#f1e9dc,#14110f);--card:light-dark(#fffaf2,#231a20);--line:light-dark(#d9ccbb,#3d2c38);
+--ink:light-dark(#2c0c16,#efe6da);--muted:light-dark(#5b4552,#b9aab0);--accent:light-dark(#4a1222,#d6b08a);
+--on-accent:light-dark(#f1e9dc,#14110f);--hero1:#4a1222;--hero2:#2c0c16;--focus:light-dark(#a25a24,#d6b08a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Fredoka,system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));color:#fbf4e9;padding:64px 20px 120px}
+.wrap{max-width:880px;margin:0 auto}
+.kicker{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#e2c8c4;font-weight:500;margin:0 0 12px}
+h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:0 0 18px;font-weight:600}
+.lede{font-size:clamp(19px,2.6vw,23px);max-width:680px;margin:0 0 20px;color:#f1e4dc}
+.by{color:#e2c8c4;margin:0 0 28px;font-size:16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:500;text-decoration:none;border:2px solid #f1e9dc}
+.btn.primary{background:#f1e9dc;color:#2c0c16}
+.btn:hover{background:#b08272;color:#14110f;border-color:#b08272}
+.video{margin:-88px auto 0;max-width:880px;padding:0 20px}
+video{width:100%;display:block;border-radius:20px;box-shadow:0 18px 50px rgba(20,8,12,.35);background:#2c0c16;aspect-ratio:16/9}
+.cap{font-size:15px;color:var(--muted);margin:10px 4px 0}
+main{padding:24px 20px 40px}
+section{margin:56px 0}
+h2{font-size:32px;line-height:1.15;margin:0 0 16px;font-weight:600}
+h3{font-size:20px;margin:0 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:600;margin-bottom:12px}
+.card p{font-size:16px;color:var(--muted);margin:0}
+ul{margin:0;padding-left:22px}
+li{margin:0 0 10px}
+li strong{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cols li{font-size:16px}
+.quote{border-left:4px solid var(--accent);padding:4px 0 4px 20px;font-size:21px;margin:0}
+footer{border-top:1px solid var(--line);padding:28px 20px 48px;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Case study · Lessons learned</p>
+    <h1>Glow Pegs</h1>
+    <p class="lede">A calm, glowing peg board for passing the time on trips and waits, and what I learned taking it from an AI prototype to a Figma design system to a live web app.</p>
+    <p class="by">Sharon · UX/Product Designer</p>
+    <div class="cta">
+      <a class="btn primary" href="https://glow-pegs.vercel.app/">Try the app</a>
+      <a class="btn" href="https://github.com/CodeVictim/Glow-Pegs">See the code</a>
+    </div>
+  </div>
+</header>
+
+<div class="video">
+  <video controls playsinline preload="metadata" poster="poster.jpg" aria-label="One-minute demo of Glow Pegs">
+    <source src="glow-pegs-demo.mp4" type="video/mp4">
+  </video>
+  <p class="cap">One-minute demo, no sound: picking a picture, placing pegs, eraser, undo, light modes, keyboard use and dialogs.</p>
+</div>
+
+<main class="wrap">
+  <section>
+    <h2>The idea</h2>
+    <p>An electronic take on the classic peg light board: pick a picture to follow or draw freely, and watch the pegs glow. I wanted it to be engaging enough to pass the time, but easy to put down. So there are no scores, streaks, timers or notifications, and a picture being finished is a natural place to stop.</p>
+    <p>It's free, with no ads, no accounts and no data collected. Even the font is bundled, so the app makes no outside requests.</p>
+  </section>
+
+  <section>
+    <h2>How it came together</h2>
+    <div class="steps">
+      <div class="card"><h3>Prototype with Claude</h3><p>A working prototype came together quickly: the peg board, picture guides, holiday art and light modes.</p></div>
+      <div class="card"><h3>Design system in Figma</h3><p>Components, variants, states and variables, rebuilt to my standard, plus screens and handoff annotations.</p></div>
+      <div class="card"><h3>Back to code and live</h3><p>Figma updates synced into the app, then deployed from GitHub to GitHub Pages and Vercel.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I learned about the process</h2>
+    <p class="quote">The first prototype looked good, but it had a lot that needed fixing, and this time fixing it was easier in Figma.</p>
+    <ul style="margin-top:20px">
+      <li><strong>Moving components into Figma was only the start.</strong> They still needed fine-tuning, and the variants and states (hover, focus, disabled, selected) weren't worked out yet.</li>
+      <li><strong>The first variables weren't built to be maintained.</strong> They were named after the code instead of what each token does. Later AI edits added hard-coded values. I had them rebuilt to my own standard: brand colors, primitives, then tokens named by function, scoped and described.</li>
+      <li><strong>The layout needed more work.</strong> Chip spacing, the picture picker and the modal all needed another pass.</li>
+      <li><strong>Some things are faster to fix by hand.</strong> Adjusting the buttons directly in Figma beat going back and forth over several prompts, and even Figma's own AI had trouble with them.</li>
+      <li><strong>The order that works:</strong> use AI to get an idea working and into Figma fast, settle the states, variables and layout in Figma, then sync back to code.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Lessons learned</h2>
+    <div class="cols">
+      <div class="card"><h3>Design and product</h3><ul>
+        <li>Calm is a design decision: leave out the reward loops and give people a natural end point.</li>
+        <li>Craft conventions from cross-stitch and bead patterns made better pixel art.</li>
+        <li>A preview should show what the user is about to do: the hover ring shows the color they picked, not the guide's.</li>
+        <li>Wording has to match reality, especially about privacy and saving.</li>
+      </ul></div>
+      <div class="card"><h3>Figma and design systems</h3><ul>
+        <li>Name tokens by what they do, not by what the code calls them.</li>
+        <li>AI-generated Figma work needs a designer's review before handoff.</li>
+        <li>Component structure is a design decision, not a cleanup task.</li>
+        <li>Some rules can't be drawn, so they go in the component description.</li>
+      </ul></div>
+      <div class="card"><h3>Building and shipping</h3><ul>
+        <li>Check changes in what people actually see.</li>
+        <li>Match the design by measuring, not eyeballing: the chip spacing was off by 2px.</li>
+        <li>Keep design and code in sync in both directions.</li>
+        <li>Keyboard and screen reader support fit naturally into a calm app.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Glow Pegs · Free, no ads, no data collected</span>
+    <span>Designed by Sharon · Built with Claude and Figma</span>
+  </div>
+</footer>
+</body>
+</html>
