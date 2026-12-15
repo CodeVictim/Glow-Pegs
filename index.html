@@ -72,15 +72,17 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:600;color:var(--ink)}
 .peg:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
 .peg:focus-visible i{inset:11.11%}
 .peg.erase i{background:repeating-linear-gradient(45deg,#ddd 0 3px,#bbb 3px 6px)}
-dialog{border:0;padding:20px;border-radius:18px;background:var(--surface);color:var(--ink);width:min(320px,calc(100vw - 40px));box-shadow:0 12px 32px rgba(0,0,0,.2);text-align:center}
+/* Modal and dialog buttons: Figma Modal (Instructions, Confirm) + Button Primary / Default (tonal) */
+dialog{--modal:light-dark(#fffaf2,#69566e);border:0;padding:20px;border-radius:18px;background:var(--modal);color:var(--ink);width:min(320px,calc(100vw - 40px));box-shadow:0 12px 32px rgba(0,0,0,.2);text-align:center}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog p{margin:0 0 14px;font-size:16px}
-.intro{margin:0 0 14px;padding-left:18px;font-size:16px;text-align:start}
-.intro li{margin-bottom:8px}
-.intro b{font-weight:600}
-.mbtn{min-height:44px;padding:0 18px;border-radius:12px;border:0;margin:0 4px;font-size:15px;font-weight:500}
+dialog p{margin:0 0 14px;font-size:16px;line-height:1.5}
+.intro{margin:0 0 14px;text-align:start}
+.intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+.acts{display:flex;justify-content:center;gap:8px}
+.mbtn{min-width:120px;height:44px;padding:0 16px;border-radius:12px;border:0;font-size:15px;font-weight:500;line-height:18px}
 .primary{background:var(--accent);color:var(--on-accent)}.primary:is(:hover,:active){background:var(--accent-hover)}
-.tonal{background:var(--tonal);color:var(--ink)}.tonal:is(:hover,:active){background:var(--tonal-hover)}
+.tonal{background:var(--tonal);color:var(--ink);border:2px solid light-dark(#6d625a,#f1e9dc)}.tonal:is(:hover,:active){background:light-dark(#b08272,#cfabb0);color:#14110f}
+.tonal:focus-visible{outline-color:light-dark(#a25a24,#d6b08a)}
 </style>
 <div class="wrap">
   <div class="top">
@@ -104,14 +106,14 @@ dialog p{margin:0 0 14px;font-size:16px}
   </div>
   <div class="tray" id="tray" role="group" aria-label="Peg colour and eraser"></div>
 </div>
-<dialog id="hdlg" aria-label="Instructions"><ul class="intro">
-<li><b>Pick a picture</b> to see a faint guide you can fill in, or choose Free draw.</li>
-<li><b>Choose a colour</b> under the board, then tap or drag to place pegs.</li>
-<li><b>Pull a peg</b> by tapping it with the same colour, or use the striped eraser.</li>
-<li><b>Light</b> switches between steady, twinkle and wave.</li>
-<li><b>Undo</b> steps back; <b>Clear board</b> starts over. Your board saves on this device.</li>
-</ul><button class="mbtn primary" id="hclose">Got it</button></dialog>
-<dialog id="dlg" aria-label="Clear board"><p>Clear all the pegs?</p><button class="mbtn tonal" id="no" autofocus>Keep</button><button class="mbtn primary" id="yes">Clear</button></dialog>
+<dialog id="hdlg" aria-label="Instructions"><div class="intro">
+<p>• Pick a picture to see a faint guide you can fill in, or choose Free draw.</p>
+<p>• Choose a colour under the board, then tap or drag to place pegs.</p>
+<p>• Pull a peg by tapping it with the same colour, or use the striped eraser.</p>
+<p>• Light switches between steady, twinkle and wave.</p>
+<p>• Undo steps back; Clear board starts over. Your board saves on this device.</p>
+</div><div class="acts"><button class="mbtn primary" id="hclose">Got it</button></div></dialog>
+<dialog id="dlg" aria-label="Clear board"><p>Clear all the pegs?</p><div class="acts"><button class="mbtn tonal" id="no" autofocus>Keep</button><button class="mbtn primary" id="yes">Clear</button></div></dialog>
 
 <script>
 {
