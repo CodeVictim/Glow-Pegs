@@ -50,6 +50,9 @@ li{margin:0 0 10px}
 li strong{font-weight:600}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .cols li{font-size:16px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:15px;color:var(--muted);margin-top:8px}
 .quote{border-left:4px solid var(--accent);padding:4px 0 4px 20px;font-size:21px;margin:0}
 footer{border-top:1px solid var(--line);padding:28px 20px 48px;color:var(--muted);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
@@ -103,6 +106,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <li><strong>A right-sized design system.</strong> Starting from the prototype showed me which components it actually used, so the system has just the ones I need now instead of being component-heavy. With the variables set up properly, it's easier to update and grow later.</li>
       <li><strong>The order that worked for this project:</strong> use AI to get an idea working and into Figma fast, settle the states, variables and layout in Figma, then sync back to code. I still have a lot to learn, and I want to keep practicing this with more projects.</li>
     </ul>
+  </section>
+
+  <section>
+    <h2>How the variables are set up</h2>
+    <p>Raw colors live in one place, and everything the components use points to a token named for what it does. Changing a brand color or adding a component means touching one layer, not hunting through hard-coded values.</p>
+    <div class="shots">
+      <figure><a href="vars-brand.png" aria-label="Open full-size screenshot"><img src="vars-brand.png" width="852" height="724" alt="Figma Variables panel showing the Brand Colors collection: neutral, neutral-cool, primary, secondary, accent and peg color groups with hex values." loading="lazy"></a><figcaption>Brand Colors: the raw values. Collections: Brand Colors, Primitives, Style, Layout, Typography and Motion.</figcaption></figure>
+      <figure><a href="vars-style.png" aria-label="Open full-size screenshot"><img src="vars-style.png" width="862" height="733" alt="Figma Variables panel showing the Style collection with Light and Dark modes: text, surface, focus, header, pill-button, button, picture-chip and category groups, each aliased to a primitive." loading="lazy"></a><figcaption>Style: tokens named by function (text, surface, focus ring, button, picture chip), with Light and Dark values aliased to primitives.</figcaption></figure>
+    </div>
   </section>
 
   <section>
