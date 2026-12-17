@@ -34,6 +34,11 @@ button:disabled{cursor:default}
 .cs:hover{background:var(--tonal-hover);color:#14110f}
 .cs:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cs b{font-weight:600}
+/* phones: keep the colour tray above the browser's bottom toolbar (iOS Safari's floating bar covers the bottom ~70px).
+   The board is the only flexible part, so its width is capped by the visible height. */
+.wrap{--reserve:0px}
+@media (pointer:coarse){.wrap{--reserve:calc(72px + env(safe-area-inset-bottom))}}
+.housing{width:100%;max-width:max(240px,calc((100svh - 330px - var(--reserve)) * 5 / 6 + 20px));margin-inline:auto}
 /* fit the whole app in the window on laptops/desktops: the board is the tall part, so cap the column width by the window height */
 @media (min-width:600px){.wrap{padding-bottom:16px;max-width:max(380px,min(620px,calc((100dvh - 348px) * 5 / 6 + 44px)))}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
